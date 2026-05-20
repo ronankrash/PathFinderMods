@@ -13,6 +13,14 @@ This is a collection of Unity Mod Manager (UMM) / Harmony mods for **Pathfinder:
 - The solution references game DLLs via `$(GamePath)` defined in `solution_private.targets` (gitignored).
 - In the cloud environment, stub DLLs are used in place of real game DLLs (located in `GameStubs/`).
 
+### Cloud / CI setup
+
+From a fresh clone (no game install), run once to create `solution_private.targets` and stub DLLs:
+
+```bash
+bash tools/setup_cloud_env.sh
+```
+
 ### Building the FreeCamera mod
 
 ```bash
@@ -48,7 +56,7 @@ dotnet build FreeCamera/FreeCamera.csproj -p:SolutionDir=/workspace/
 
 ### Gotchas
 
-- `solution_private.targets` is gitignored but **required** for builds. The update script regenerates it.
+- `solution_private.targets` is gitignored but **required** for builds. Copy `solution_private.targets.example` or run `tools/setup_cloud_env.sh` to create it for cloud/CI builds.
 - The `PostBuild` target in `solution.targets` tries to copy output to `$(GamePath)\Mods\` — this harmlessly fails in CI/cloud (the copy target just creates `GameStubs/Mods/FreeCamera/`).
 - Other projects in the solution (QuickSwap, LootPreview, etc.) reference additional game types not present in stubs; they will not build. Only FreeCamera is the focus.
 - The `AedenthornUtils.cs` file is included in FreeCamera via `<Compile Include="..\AedenthornUtils\AedenthornUtils.cs" Link="..." />` — it's compiled directly into the mod, not as a separate assembly.
