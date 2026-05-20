@@ -49,6 +49,16 @@ namespace FreeCamera
 
         private static void OnGUI(UnityModManager.ModEntry modEntry)
         {
+            settings.HandheldMode = GUILayout.Toggle(settings.HandheldMode, "Handheld / gamepad mode (ROG Ally)");
+            GUILayout.Space(10f);
+
+            if (settings.HandheldMode)
+            {
+                GUILayout.Label("<b>Gamepad (Xbox layout)</b>: Right stick = zoom. LB = quick zoom / X-tilt / reset mod. RB = elevation / Z-tilt. LB+Y = reset.", new GUILayoutOption[0]);
+                GUILayout.Label("RB + right stick Y = raise/lower. LB/RB + left stick = rotate. RB/LB + right stick = free look.", new GUILayoutOption[0]);
+                GUILayout.Space(10f);
+            }
+
             GUILayout.BeginHorizontal();
             GUILayout.Label("Reset Modifier Key: ", new GUILayoutOption[0]);
             settings.ResetModKey = GUILayout.TextField(settings.ResetModKey, new GUILayoutOption[] { GUILayout.Width(100) });
@@ -153,10 +163,11 @@ namespace FreeCamera
                 }
 
 
-                if (!__instance.IsScrollBusy && Game.Instance.IsControllerMouse && Input.GetAxis("Mouse ScrollWheel") != 0 && (___m_Camera.fieldOfView > settings.FOVMin || Input.GetAxis("Mouse ScrollWheel") < 0))
+                var zoomDelta = HandheldInput.GetZoomDelta(settings);
+                if (!__instance.IsScrollBusy && HandheldInput.AllowsZoomInput(settings) && zoomDelta != 0 && (___m_Camera.fieldOfView > settings.FOVMin || zoomDelta < 0))
                 {
-                    Dbgl($"mouse {Input.GetAxis("Mouse ScrollWheel")} {___m_Camera.fieldOfView} {settings.FOVMin}");
-                    ___m_PlayerScrollPosition += (__instance.IsOutOfScreen ? 0f : Input.GetAxis("Mouse ScrollWheel") * (AedenthornUtils.CheckKeyHeld(settings.QuickZoomModKey) ? settings.QuickZoomSpeed : 1));
+                    Dbgl($"zoom {zoomDelta} {___m_Camera.fieldOfView} {settings.FOVMin}");
+                    ___m_PlayerScrollPosition += (__instance.IsOutOfScreen ? 0f : zoomDelta * (HandheldInput.QuickZoomModHeld(settings) ? settings.QuickZoomSpeed : 1));
 
                     Dbgl($"scroll {___m_PlayerScrollPosition}");
 
@@ -190,15 +201,17 @@ namespace FreeCamera
                 if (!enabled || UIUtility.IsGlobalMap())
                     return;
 
-                if((AedenthornUtils.CheckKeyHeld(settings.XRotateModKey) || AedenthornUtils.CheckKeyHeld(settings.ZRotateModKey)) && (AedenthornUtils.CheckKeyHeld(settings.RotateLeftKey) || AedenthornUtils.CheckKeyHeld(settings.RotateRightKey)))
+                var zRot = HandheldInput.GetZRotationDirection(settings);
+                var xRot = HandheldInput.GetXRotationDirection(settings);
+                if (zRot != 0f || xRot != 0f)
                 {
                     Vector3 eulerAngles = __instance.transform.rotation.eulerAngles;
                     Dbgl($"angles {__instance.transform.rotation.eulerAngles}");
-                    
-                    if(AedenthornUtils.CheckKeyHeld(settings.ZRotateModKey))
-                        eulerAngles.z += ___m_RotationRatio * SettingsRoot.Controls.CameraRotationSpeedKeyboard * ___m_RotationSpeed * CameraRig.ConsoleRotationMod * (AedenthornUtils.CheckKeyHeld(settings.RotateLeftKey) ? -1 : 1);
-                    else
-                        eulerAngles.x += ___m_RotationRatio * SettingsRoot.Controls.CameraRotationSpeedKeyboard * ___m_RotationSpeed * CameraRig.ConsoleRotationMod * (AedenthornUtils.CheckKeyHeld(settings.RotateLeftKey) ? 1 : -1);
+
+                    if (zRot != 0f)
+                        eulerAngles.z += ___m_RotationRatio * SettingsRoot.Controls.CameraRotationSpeedKeyboard * ___m_RotationSpeed * CameraRig.ConsoleRotationMod * zRot;
+                    if (xRot != 0f)
+                        eulerAngles.x += ___m_RotationRatio * SettingsRoot.Controls.CameraRotationSpeedKeyboard * ___m_RotationSpeed * CameraRig.ConsoleRotationMod * xRot;
                     __instance.transform.DOKill(false);
                     __instance.transform.DOLocalRotate(eulerAngles, ___m_RotationTime, RotateMode.Fast).SetUpdate(true);
                 }
@@ -212,13 +225,27 @@ namespace FreeCamera
         {
             static bool Prefix(CameraRig __instance, float ___m_RotationRatio, float ___m_RotationTime)
             {
-                if (!enabled || !Input.GetMouseButton(2) || (!AedenthornUtils.CheckKeyHeld(settings.XRotateModKey) && !AedenthornUtils.CheckKeyHeld(settings.ZRotateModKey)))
+                var stickLook = HandheldInput.GetFreeLookStickDelta(settings);
+                if (stickLook.x != 0f || stickLook.y != 0f)
+                {
+                    Vector3 eulerAngles = __instance.transform.rotation.eulerAngles;
+                    eulerAngles += new Vector3(
+                        stickLook.y * settings.GamepadStickRotationSpeed,
+                        0,
+                        -stickLook.x * settings.GamepadStickRotationSpeed);
+                    __instance.transform.DOKill(false);
+                    __instance.transform.DOLocalRotate(eulerAngles, ___m_RotationTime, RotateMode.Fast).SetUpdate(true);
+                    lastMousePosition = -Vector3.one;
+                    return false;
+                }
+
+                if (!enabled || !Input.GetMouseButton(2) || !HandheldInput.WantsFreeLookRotation(settings))
                 {
                     lastMousePosition = -Vector3.one;
                     return true;
                 }
 
-                if(lastMousePosition.x >= 0)
+                if (lastMousePosition.x >= 0)
                 {
                     float xrotation = Input.mousePosition.y - lastMousePosition.y;
                     float zrotation = Input.mousePosition.x - lastMousePosition.x;
@@ -251,17 +278,21 @@ namespace FreeCamera
             {
                 if (!enabled || UIUtility.IsGlobalMap())
                     return;
-                if (AedenthornUtils.CheckKeyHeld(settings.ResetModKey) && AedenthornUtils.CheckKeyDown(settings.ResetKey))
+                if (HandheldInput.ResetModHeld(settings) && HandheldInput.ResetPressed(settings))
                 {
                     __instance.transform.eulerAngles = new Vector3(0, __instance.transform.rotation.eulerAngles.y, 0);
                     elevated = 0;
                     ___m_TargetPosition = (Vector3)AccessTools.Method(typeof(CameraRig), "PlaceOnGround").Invoke(__instance, new object[] { ___m_TargetPosition });
 
                 }
-                else if (AedenthornUtils.CheckKeyHeld(settings.ElevationModKey) && (AedenthornUtils.CheckKeyHeld(settings.ElevateUpKey) || AedenthornUtils.CheckKeyHeld(settings.ElevateDownKey)))
+                else if (HandheldInput.ElevationModHeld(settings))
                 {
+                    var elevationDir = HandheldInput.GetElevationDirection(settings);
+                    if (elevationDir == 0f)
+                        return;
+
                     Dbgl($"Changing elevation {elevated}");
-                    float e = 0.1f * (AedenthornUtils.CheckKeyHeld(settings.ElevateUpKey) ? 1 : -1);
+                    float e = 0.1f * elevationDir;
                     ___m_TargetPosition += new Vector3(0, e, 0);
                     if (___m_TargetPosition.y <= 0)
                         ___m_TargetPosition = new Vector3(___m_TargetPosition.x, 0.01f, ___m_TargetPosition.z);

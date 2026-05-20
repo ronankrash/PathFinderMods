@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-This is a collection of Unity Mod Manager (UMM) / Harmony mods for **Pathfinder: Wrath of the Righteous** by aedenthorn. The primary focus is the **FreeCamera** mod which unlocks camera controls (FOV, rotation, elevation).
+This is a collection of Unity Mod Manager (UMM) / Harmony mods for **Pathfinder: Wrath of the Righteous** by aedenthorn. The primary focus is the **FreeCamera** mod which unlocks camera controls (FOV, rotation, elevation), adapted for **handheld play on devices like the ASUS ROG Ally** via gamepad-friendly bindings (`HandheldMode` in settings).
 
 ## Cursor Cloud specific instructions
 

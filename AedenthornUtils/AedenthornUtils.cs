@@ -40,6 +40,64 @@ public class AedenthornUtils
         }
     }
 
+    public static bool CheckButtonHeld(string value, bool req = true)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return !req;
+
+            var name = value.ToLower();
+            return Input.GetButton(name) || Input.GetKey(name);
+        }
+        catch
+        {
+            return !req;
+        }
+    }
+
+    public static bool CheckButtonDown(string value)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return false;
+
+            var name = value.ToLower();
+            return Input.GetButtonDown(name) || Input.GetKeyDown(name);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static bool CheckInputHeld(string keyboard, string gamepad, bool useGamepad)
+    {
+        return CheckKeyHeld(keyboard, false) || (useGamepad && CheckButtonHeld(gamepad, false));
+    }
+
+    public static bool CheckInputDown(string keyboard, string gamepad, bool useGamepad)
+    {
+        return CheckKeyDown(keyboard) || (useGamepad && CheckButtonDown(gamepad));
+    }
+
+    public static float GetAxis(string axisName, float deadzone)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(axisName))
+                return 0f;
+
+            var value = Input.GetAxis(axisName);
+            return Mathf.Abs(value) < deadzone ? 0f : value;
+        }
+        catch
+        {
+            return 0f;
+        }
+    }
+
     public static void ShuffleList<T>(List<T> list)
     {
         int n = list.Count;

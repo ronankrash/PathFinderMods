@@ -47,6 +47,7 @@ namespace UnityEngine
     {
         public float x, y;
         public Vector2(float x, float y) { this.x = x; this.y = y; }
+        public static Vector2 zero { get { return new Vector2(0, 0); } }
     }
     public struct Quaternion
     {
@@ -79,6 +80,7 @@ namespace UnityEngine
         public static float Lerp(float a, float b, float t) { return a + (b - a) * t; }
         public static float Clamp(float value, float min, float max) { return value; }
         public static float Abs(float f) { return f >= 0 ? f : -f; }
+        public static float Sign(float f) { return f > 0 ? 1f : f < 0 ? -1f : 0f; }
     }
     public static class Input
     {
@@ -157,6 +159,7 @@ namespace UnityEngine
         public static void BeginHorizontal(params GUILayoutOption[] options) { }
         public static void EndHorizontal() { }
         public static void Space(float pixels) { }
+        public static bool Toggle(bool value, string text, params GUILayoutOption[] options) { return value; }
         public static GUILayoutOption Width(float width) { return null; }
     }
 }
