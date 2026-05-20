@@ -135,6 +135,94 @@ namespace FreeCamera
             settings.MouseRotationSpeed = GUILayout.HorizontalSlider(settings.MouseRotationSpeed * 10, 1f, 100f, new GUILayoutOption[0]) / 10f;
             GUILayout.Space(20f);
 
+            // --- Controller Settings ---
+            GUILayout.Label("<b>--- Controller Settings (Hold R3 for enhanced camera) ---</b>", new GUILayoutOption[0]);
+            GUILayout.Space(10f);
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Controller Enabled: ", new GUILayoutOption[0]);
+            settings.ControllerEnabled = GUILayout.TextField(settings.ControllerEnabled ? "true" : "false", new GUILayoutOption[] { GUILayout.Width(100) }).ToLower() == "true";
+            GUILayout.EndHorizontal();
+            GUILayout.Space(10f);
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Modifier Button (R3): ", new GUILayoutOption[0]);
+            settings.ControllerModifierButton = GUILayout.TextField(settings.ControllerModifierButton, new GUILayoutOption[] { GUILayout.Width(200) });
+            GUILayout.EndHorizontal();
+            GUILayout.Space(10f);
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Right Stick X Axis: ", new GUILayoutOption[0]);
+            settings.ControllerRightStickXAxis = GUILayout.TextField(settings.ControllerRightStickXAxis, new GUILayoutOption[] { GUILayout.Width(200) });
+            GUILayout.EndHorizontal();
+            GUILayout.Space(5f);
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Right Stick Y Axis: ", new GUILayoutOption[0]);
+            settings.ControllerRightStickYAxis = GUILayout.TextField(settings.ControllerRightStickYAxis, new GUILayoutOption[] { GUILayout.Width(200) });
+            GUILayout.EndHorizontal();
+            GUILayout.Space(5f);
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Zoom In Axis (RT): ", new GUILayoutOption[0]);
+            settings.ControllerZoomInAxis = GUILayout.TextField(settings.ControllerZoomInAxis, new GUILayoutOption[] { GUILayout.Width(200) });
+            GUILayout.EndHorizontal();
+            GUILayout.Space(5f);
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Zoom Out Axis (LT): ", new GUILayoutOption[0]);
+            settings.ControllerZoomOutAxis = GUILayout.TextField(settings.ControllerZoomOutAxis, new GUILayoutOption[] { GUILayout.Width(200) });
+            GUILayout.EndHorizontal();
+            GUILayout.Space(5f);
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Zoom In Button (RB fallback): ", new GUILayoutOption[0]);
+            settings.ControllerZoomInButton = GUILayout.TextField(settings.ControllerZoomInButton, new GUILayoutOption[] { GUILayout.Width(200) });
+            GUILayout.EndHorizontal();
+            GUILayout.Space(5f);
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Zoom Out Button (LB fallback): ", new GUILayoutOption[0]);
+            settings.ControllerZoomOutButton = GUILayout.TextField(settings.ControllerZoomOutButton, new GUILayoutOption[] { GUILayout.Width(200) });
+            GUILayout.EndHorizontal();
+            GUILayout.Space(5f);
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("D-Pad Y Axis (elevation): ", new GUILayoutOption[0]);
+            settings.ControllerDpadYAxis = GUILayout.TextField(settings.ControllerDpadYAxis, new GUILayoutOption[] { GUILayout.Width(200) });
+            GUILayout.EndHorizontal();
+            GUILayout.Space(10f);
+
+            GUILayout.Label(string.Format("Stick Deadzone: <b>{0:F2}</b>", settings.ControllerStickDeadzone), new GUILayoutOption[0]);
+            settings.ControllerStickDeadzone = GUILayout.HorizontalSlider(settings.ControllerStickDeadzone, 0.05f, 0.5f, new GUILayoutOption[0]);
+            GUILayout.Space(5f);
+
+            GUILayout.Label(string.Format("Rotation Speed: <b>{0:F1}</b>", settings.ControllerRotationSpeed), new GUILayoutOption[0]);
+            settings.ControllerRotationSpeed = GUILayout.HorizontalSlider(settings.ControllerRotationSpeed, 0.5f, 10f, new GUILayoutOption[0]);
+            GUILayout.Space(5f);
+
+            GUILayout.Label(string.Format("Pitch Speed: <b>{0:F1}</b>", settings.ControllerPitchSpeed), new GUILayoutOption[0]);
+            settings.ControllerPitchSpeed = GUILayout.HorizontalSlider(settings.ControllerPitchSpeed, 0.5f, 10f, new GUILayoutOption[0]);
+            GUILayout.Space(5f);
+
+            GUILayout.Label(string.Format("Zoom Speed: <b>{0:F1}</b>", settings.ControllerZoomSpeed), new GUILayoutOption[0]);
+            settings.ControllerZoomSpeed = GUILayout.HorizontalSlider(settings.ControllerZoomSpeed, 0.5f, 10f, new GUILayoutOption[0]);
+            GUILayout.Space(5f);
+
+            GUILayout.Label(string.Format("Elevation Speed: <b>{0:F1}</b>", settings.ControllerElevationSpeed), new GUILayoutOption[0]);
+            settings.ControllerElevationSpeed = GUILayout.HorizontalSlider(settings.ControllerElevationSpeed, 0.5f, 10f, new GUILayoutOption[0]);
+            GUILayout.Space(5f);
+
+            GUILayout.Label(string.Format("Reset Hold Time: <b>{0:F1}s</b>", settings.ControllerResetHoldSeconds), new GUILayoutOption[0]);
+            settings.ControllerResetHoldSeconds = GUILayout.HorizontalSlider(settings.ControllerResetHoldSeconds, 0.3f, 3f, new GUILayoutOption[0]);
+            GUILayout.Space(10f);
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Debug Logging: ", new GUILayoutOption[0]);
+            settings.ControllerDebugLog = GUILayout.TextField(settings.ControllerDebugLog ? "true" : "false", new GUILayoutOption[] { GUILayout.Width(100) }).ToLower() == "true";
+            GUILayout.EndHorizontal();
+            GUILayout.Space(20f);
+
         }
 
 
@@ -159,6 +247,16 @@ namespace FreeCamera
                     ___m_PlayerScrollPosition += (__instance.IsOutOfScreen ? 0f : Input.GetAxis("Mouse ScrollWheel") * (AedenthornUtils.CheckKeyHeld(settings.QuickZoomModKey) ? settings.QuickZoomSpeed : 1));
 
                     Dbgl($"scroll {___m_PlayerScrollPosition}");
+
+                    if (___m_PlayerScrollPosition <= 0)
+                        ___m_PlayerScrollPosition = 0.01f;
+                }
+
+                // Apply controller zoom if any pending
+                if (ControllerInput.pendingControllerZoom != 0f)
+                {
+                    ___m_PlayerScrollPosition += ControllerInput.pendingControllerZoom;
+                    ControllerInput.pendingControllerZoom = 0f;
 
                     if (___m_PlayerScrollPosition <= 0)
                         ___m_PlayerScrollPosition = 0.01f;
@@ -247,10 +345,15 @@ namespace FreeCamera
         [HarmonyPatch(typeof(CameraRig), "Update")]
         static class CameraRig_Update_Patch
         {
-            static void Prefix(CameraRig __instance, ref Vector3 ___m_TargetPosition)
+            static void Prefix(CameraRig __instance, ref Vector3 ___m_TargetPosition, float ___m_RotationRatio, float ___m_RotationTime)
             {
                 if (!enabled || UIUtility.IsGlobalMap())
                     return;
+
+                // Controller input (only processes when modifier is held)
+                ControllerInput.ProcessControllerInput(__instance, ref ___m_TargetPosition, ___m_RotationRatio, ___m_RotationTime);
+
+                // Existing keyboard reset
                 if (AedenthornUtils.CheckKeyHeld(settings.ResetModKey) && AedenthornUtils.CheckKeyDown(settings.ResetKey))
                 {
                     __instance.transform.eulerAngles = new Vector3(0, __instance.transform.rotation.eulerAngles.y, 0);
